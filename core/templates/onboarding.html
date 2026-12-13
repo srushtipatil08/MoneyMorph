@@ -1,0 +1,694 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% load core_filters %}
+
+{% block title %}Investment Onboarding - MoneyMorph{% endblock %}
+
+{% block extra_css %}
+<style>
+    .onboarding-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+    }
+    
+    .form-card, .preview-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .section-header {
+        border-bottom: 2px solid #4f46e5;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .nested-panel {
+        display: none;
+        margin-left: 2rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-left: 3px solid #10b981;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    
+    .nested-panel.show {
+        display: block;
+    }
+    
+    .allocation-table {
+        font-size: 0.9rem;
+    }
+    
+    .allocation-table th {
+        background: #4f46e5;
+        color: white;
+    }
+    
+    .totals-row {
+        font-weight: bold;
+        background: #f0fdf4;
+    }
+    
+    #allocationChart {
+        max-height: 400px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container onboarding-container">
+    <div class="text-center mb-4">
+        <h1 class="display-5">
+            <i class="bi bi-clipboard-data text-primary"></i>
+            Investment Planner
+        </h1>
+        <p class="text-muted">Let's create your personalized investment allocation strategy</p>
+    </div>
+
+    <div class="row">
+        <!-- LEFT: Form -->
+        <div class="col-lg-6">
+            <div class="form-card">
+                <form method="post" id="onboardingForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Plan Name Section -->
+                    <div class="section-header">
+                        <h4><i class="bi bi-bookmark"></i> Plan Details</h4>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.plan_name.id_for_label }}" class="form-label">{{ form.plan_name.label }}</label>
+                        {{ form.plan_name|add_class:"form-control" }}
+                        <small class="form-text text-muted">{{ form.plan_name.help_text }}</small>
+                    </div>
+                    
+                    <!-- Profile Section -->
+                    <div class="section-header">
+                        <h4><i class="bi bi-person-badge"></i> Your Profile</h4>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.age.id_for_label }}" class="form-label">{{ form.age.label }} <span class="text-danger">*</span></label>
+                            {{ form.age|add_class:"form-control" }}
+                            {% if form.age.errors %}
+                                <div class="invalid-feedback d-block">{{ form.age.errors.0 }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.age.help_text }}</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.lump_sum.id_for_label }}" class="form-label">{{ form.lump_sum.label }} <span class="text-danger">*</span></label>
+                            {{ form.lump_sum|add_class:"form-control currency-input" }}
+                            {% if form.lump_sum.errors %}
+                                <div class="invalid-feedback d-block">{{ form.lump_sum.errors.0 }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.lump_sum.help_text }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tenure_years.id_for_label }}" class="form-label">{{ form.tenure_years.label }} <span class="text-danger">*</span></label>
+                            {{ form.tenure_years|add_class:"form-control" }}
+                            {% if form.tenure_years.errors %}
+                                <div class="invalid-feedback d-block">{{ form.tenure_years.errors.0 }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.tenure_years.help_text }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.risk_level.label }} <span class="text-danger">*</span></label>
+                        <div>
+                            {% for value, text in form.risk_level.field.choices %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="{{ form.risk_level.name }}" 
+                                           id="risk_{{ value }}" value="{{ value }}"
+                                           {% if form.risk_level.value == value %}checked{% endif %}>
+                                    <label class="form-check-label" for="risk_{{ value }}">{{ text }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <small class="form-text text-muted">{{ form.risk_level.help_text }}</small>
+                    </div>
+                    
+                    <!-- Optional Income/Expenses -->
+                    <div class="section-header mt-4">
+                        <h5><i class="bi bi-cash-stack"></i> Financial Details (Optional)</h5>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.other_income_total.id_for_label }}" class="form-label">{{ form.other_income_total.label }}</label>
+                            {{ form.other_income_total|add_class:"form-control form-control-sm" }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.monthly_allowance.id_for_label }}" class="form-label">{{ form.monthly_allowance.label }}</label>
+                            {{ form.monthly_allowance|add_class:"form-control form-control-sm" }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.monthly_needs.id_for_label }}" class="form-label">{{ form.monthly_needs.label }}</label>
+                            {{ form.monthly_needs|add_class:"form-control form-control-sm" }}
+                        </div>
+                    </div>
+                    
+                    <!-- Investment Choices -->
+                    <div class="section-header mt-4">
+                        <h4><i class="bi bi-pie-chart"></i> Investment Categories <span class="text-danger">*</span></h4>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {% if form.top_choices.errors %}
+                            <div class="alert alert-danger">{{ form.top_choices.errors.0 }}</div>
+                        {% endif %}
+                        {% for value, text in form.top_choices.field.choices %}
+                            <div class="form-check">
+                                <input class="form-check-input top-choice-checkbox" type="checkbox" 
+                                       name="{{ form.top_choices.name }}" value="{{ value }}" 
+                                       id="top_{{ value }}"
+                                       {% if value in form.top_choices.value %}checked{% endif %}
+                                       data-asset="{{ value }}">
+                                <label class="form-check-label" for="top_{{ value }}">{{ text }}</label>
+                            </div>
+                            
+                            <!-- Nested MF Panel -->
+                            {% if value == 'mf' %}
+                                <div class="nested-panel" id="mf-panel">
+                                    <h6><i class="bi bi-bar-chart-line"></i> Mutual Funds Options</h6>
+                                    <p class="text-muted small mb-2">
+                                        <strong>Auto:</strong> Recommended distribution based on your risk profile<br>
+                                        <strong>Manual:</strong> Choose specific MF types (uncheck all to use Auto)
+                                    </p>
+                                    {% if form.mf_choices.errors %}
+                                        <div class="alert alert-warning alert-sm">{{ form.mf_choices.errors.0 }}</div>
+                                    {% endif %}
+                                    <div class="mb-2">
+                                        {% for mode_val, mode_text in form.mf_mode.field.choices %}
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input mf-mode-radio" type="radio" name="{{ form.mf_mode.name }}" 
+                                                       id="mf_mode_{{ mode_val }}" value="{{ mode_val }}"
+                                                       {% if form.mf_mode.value == mode_val or mode_val == 'auto' %}checked{% endif %}>
+                                                <label class="form-check-label" for="mf_mode_{{ mode_val }}">
+                                                    <strong>{{ mode_text }}</strong>
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div id="mf-manual-choices" class="mt-2">
+                                        {% for mf_val, mf_text in form.mf_choices.field.choices %}
+                                            <div class="form-check form-check-sm">
+                                                <input class="form-check-input" type="checkbox" name="{{ form.mf_choices.name }}" 
+                                                       value="{{ mf_val }}" id="mf_{{ mf_val }}"
+                                                       {% if mf_val in form.mf_choices.value %}checked{% endif %}>
+                                                <label class="form-check-label" for="mf_{{ mf_val }}">{{ mf_text }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Nested Stocks Panel -->
+                            {% if value == 'stocks' %}
+                                <div class="nested-panel" id="stocks-panel">
+                                    <h6><i class="bi bi-graph-up"></i> Stocks Options</h6>
+                                    <p class="text-muted small mb-2">
+                                        <strong>Auto:</strong> Recommended distribution based on your risk profile<br>
+                                        <strong>Manual:</strong> Choose specific stock types (uncheck all to use Auto)
+                                    </p>
+                                    {% if form.stock_choices.errors %}
+                                        <div class="alert alert-warning alert-sm">{{ form.stock_choices.errors.0 }}</div>
+                                    {% endif %}
+                                    <div class="mb-2">
+                                        {% for mode_val, mode_text in form.stocks_mode.field.choices %}
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input stocks-mode-radio" type="radio" name="{{ form.stocks_mode.name }}" 
+                                                       id="stocks_mode_{{ mode_val }}" value="{{ mode_val }}"
+                                                       {% if form.stocks_mode.value == mode_val or mode_val == 'auto' %}checked{% endif %}>
+                                                <label class="form-check-label" for="stocks_mode_{{ mode_val }}">
+                                                    <strong>{{ mode_text }}</strong>
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div id="stocks-manual-choices" class="mt-2">
+                                        {% for stock_val, stock_text in form.stock_choices.field.choices %}
+                                            <div class="form-check form-check-sm">
+                                                <input class="form-check-input" type="checkbox" name="{{ form.stock_choices.name }}" 
+                                                       value="{{ stock_val }}" id="stock_{{ stock_val }}"
+                                                       {% if stock_val in form.stock_choices.value %}checked{% endif %}>
+                                                <label class="form-check-label" for="stock_{{ stock_val }}">{{ stock_text }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    {% if form.top_choices.errors %}
+                        <div class="alert alert-danger">{{ form.top_choices.errors.0 }}</div>
+                    {% endif %}
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="button" class="btn btn-primary btn-lg" id="previewBtn">
+                            <i class="bi bi-eye"></i> Preview Allocation
+                        </button>
+                        <button type="submit" name="action" value="save" class="btn btn-success btn-lg">
+                            <i class="bi bi-save"></i> Save Plan
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- RIGHT: Preview -->
+        <div class="col-lg-6">
+            <div class="preview-card">
+                <div class="section-header">
+                    <h4><i class="bi bi-pie-chart-fill text-success"></i> Allocation Preview</h4>
+                </div>
+                
+                <div id="previewContent">
+                    {% if show_results and allocation %}
+                        <!-- Chart -->
+                        <div class="mb-4">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                        
+                        <!-- Table -->
+                        <div class="table-responsive">
+                            <table class="table table-sm allocation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset</th>
+                                        <th>%</th>
+                                        <th>Amount (₹)</th>
+                                        <th>Future Value (₹)</th>
+                                        <th>Real Value (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allocationTableBody">
+                                    {% for asset, weight in allocation.final_weights.items %}
+                                        <tr>
+                                            <td>{{ asset }}</td>
+                                            <td>{{ weight|floatformat:2 }}%</td>
+                                            <td>{{ allocation.amounts|get_item:asset|indian_currency }}</td>
+                                            <td>{{ allocation.projections|get_item:asset|get_item:'future_value'|indian_currency }}</td>
+                                            <td>{{ allocation.projections|get_item:asset|get_item:'real_value'|indian_currency }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="totals-row">
+                                        <td colspan="2">Totals</td>
+                                        <td>₹{{ allocation.totals.invested|floatformat:2 }}</td>
+                                        <td>₹{{ allocation.totals.total_future|floatformat:2 }}</td>
+                                        <td>₹{{ allocation.totals.total_real|floatformat:2 }}</td>
+                                    </tr>
+                                    <tr class="totals-row">
+                                        <td colspan="4">Effective Annual Return</td>
+                                        <td>{{ allocation.totals.effective_return_pct }}%</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-hourglass-split" style="font-size: 3rem;"></i>
+                            <p class="mt-3">Fill out the form and click "Preview Allocation" to see your investment breakdown.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing...', );
+    
+// Progressive disclosure for nested panels
+document.querySelectorAll('.top-choice-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const asset = this.dataset.asset;
+        const panel = document.getElementById(`${asset}-panel`);
+        if (panel) {
+            if (this.checked) {
+                panel.classList.add('show');
+            } else {
+                panel.classList.remove('show');
+            }
+        }
+    });
+    
+    // Initialize on page load
+    if (checkbox.checked) {
+        const asset = checkbox.dataset.asset;
+        const panel = document.getElementById(`${asset}-panel`);
+        if (panel) panel.classList.add('show');
+    }
+});
+
+// Chart instance
+let allocationChart = null;
+
+// Preview button handler
+const previewButton = document.getElementById('previewBtn');
+console.log('Preview button found:', previewButton);
+
+if (previewButton) {
+    previewButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        console.log('Preview button clicked');
+    
+    const formData = new FormData(document.getElementById('onboardingForm'));
+    const data = {
+        age: parseInt(formData.get('age')),
+        lump_sum: parseFloat(formData.get('lump_sum')),
+        tenure_years: parseInt(formData.get('tenure_years')),
+        risk_level: formData.get('risk_level'),
+        other_income_total: parseFloat(formData.get('other_income_total') || 0),
+        monthly_allowance: parseFloat(formData.get('monthly_allowance') || 0),
+        monthly_needs: parseFloat(formData.get('monthly_needs') || 0),
+        top_choices: formData.getAll('top_choices'),
+        mf_mode: formData.get('mf_mode') || 'auto',
+        mf_choices: formData.getAll('mf_choices'),
+        stocks_mode: formData.get('stocks_mode') || 'auto',
+        stock_choices: formData.getAll('stock_choices')
+    };
+    
+    console.log('Sending data:', data);
+    
+    // Show loading state
+    const previewContent = document.getElementById('previewContent');
+    if (previewContent) {
+        previewContent.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-3">Calculating allocation...</p></div>';
+    }
+    
+    // Get CSRF token
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    // Send AJAX request
+    fetch('{% url "onboarding_preview" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        return response.json();
+    })
+    .then(result => {
+        console.log('Result:', result);
+        if (result.success) {
+            updatePreview(result);
+        } else {
+            if (previewContent) {
+                previewContent.innerHTML = '<div class="alert alert-danger"><strong>Error:</strong> ' + (result.error || 'Unknown error') + '</div>';
+            }
+            console.error('Server error:', result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        if (previewContent) {
+            previewContent.innerHTML = '<div class="alert alert-danger"><strong>Error:</strong> Failed to generate preview. Please check your inputs.<br><small>' + error.message + '</small></div>';
+        }
+    });
+    });
+} else {
+    console.error('Preview button not found!');
+}
+
+function updatePreview(result) {
+    console.log('Updating preview with result:', result);
+    
+    const previewContent = document.getElementById('previewContent');
+    if (!previewContent) {
+        console.error('Preview content div not found!');
+        return;
+    }
+    
+    // Create chart and table HTML structure
+    previewContent.innerHTML = `
+        <div class="mb-4">
+            <canvas id="allocationChart"></canvas>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm allocation-table">
+                <thead>
+                    <tr>
+                        <th>Asset</th>
+                        <th>%</th>
+                        <th>Amount (₹)</th>
+                        <th>Future Value (₹)</th>
+                        <th>Real Value (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="allocationTableBody"></tbody>
+            </table>
+        </div>
+    `;
+    
+    // Update chart
+    const ctx = document.getElementById('allocationChart');
+    if (ctx) {
+        if (allocationChart) {
+            allocationChart.destroy();
+        }
+        
+        allocationChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: result.chart.labels,
+                datasets: [{
+                    data: result.chart.data,
+                    backgroundColor: result.chart.backgroundColor
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed.toFixed(2) + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Update table
+    const tbody = document.getElementById('allocationTableBody');
+    if (tbody) {
+        tbody.innerHTML = result.table.map(row => `
+            <tr>
+                <td>${row.asset}</td>
+                <td>${row.weight_pct.toFixed(2)}%</td>
+                <td>₹${row.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                <td>₹${row.future_value.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                <td>₹${row.real_value.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            </tr>
+        `).join('');
+        
+        // Add totals row
+        tbody.innerHTML += `
+            <tr class="totals-row">
+                <td colspan="2">Totals</td>
+                <td>₹${result.totals.invested.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                <td>₹${result.totals.total_future.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+                <td>₹${result.totals.total_real.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            </tr>
+            <tr class="totals-row">
+                <td colspan="4">Effective Annual Return</td>
+                <td>${result.totals.effective_return_pct}%</td>
+            </tr>
+        `;
+    }
+}
+
+// Initialize chart if data exists
+{% if show_results and allocation %}
+window.addEventListener('load', function() {
+    const chartData = {
+        chart: {
+            labels: [{% for asset in allocation.final_weights.keys %}'{{ asset }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+            data: [{% for weight in allocation.final_weights.values %}{{ weight|floatformat:4 }} * 100{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16']
+        }
+    };
+    updatePreview({success: true, ...chartData, table: [], totals: {}});
+});
+{% endif %}
+
+// Currency formatting for lump_sum input
+function formatIndianCurrency(num) {
+    const n = num.toString().split('.');
+    n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    // Indian format: last 3, then groups of 2
+    let intPart = n[0].replace(/,/g, '');
+    if (intPart.length > 3) {
+        const lastThree = intPart.slice(-3);
+        const rest = intPart.slice(0, -3);
+        const formatted = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree;
+        n[0] = formatted;
+    }
+    return n.join('.');
+}
+
+// Form validation and formatting (inside same DOMContentLoaded)
+const form = document.getElementById('onboardingForm');
+const lumpSumInput = document.querySelector('input[name="lump_sum"]');
+const ageInput = document.querySelector('input[name="age"]');
+const tenureInput = document.querySelector('input[name="tenure_years"]');
+const previewBtn = document.getElementById('previewBtn');
+const topChoices = document.querySelectorAll('input[name="top_choices"]');
+
+// Format lump sum on blur
+if (lumpSumInput) {
+    lumpSumInput.addEventListener('blur', function() {
+        const value = parseFloat(this.value.replace(/,/g, ''));
+        if (!isNaN(value)) {
+            // Don't format, let user see raw number
+            // this.value = formatIndianCurrency(value);
+        }
+    });
+}
+
+// Client-side validation
+function validateForm() {
+    let isValid = true;
+    let errorMessages = [];
+        
+        // Validate age
+        const age = parseInt(ageInput?.value);
+        if (!age || age < 18 || age > 120) {
+            isValid = false;
+            errorMessages.push('Age must be between 18 and 120');
+        }
+        
+        // Validate lump sum
+        const lumpSum = parseFloat(lumpSumInput?.value);
+        if (!lumpSum || lumpSum < 1000) {
+            isValid = false;
+            errorMessages.push('Lump sum must be at least ₹1,000');
+        }
+        
+        // Validate tenure
+        const tenure = parseInt(tenureInput?.value);
+        if (!tenure || tenure < 1 || tenure > 50) {
+            isValid = false;
+            errorMessages.push('Tenure must be between 1 and 50 years');
+        }
+        
+        // Validate at least one top choice
+        const hasChoice = Array.from(topChoices).some(cb => cb.checked);
+        if (!hasChoice) {
+            isValid = false;
+            errorMessages.push('Select at least one investment category');
+        }
+        
+        // Don't disable preview button, let server validation handle errors
+        // Preview button should always be enabled so users can try
+        if (previewBtn) {
+            // Add visual feedback but keep button enabled
+            if (!isValid) {
+                previewBtn.classList.add('btn-warning');
+                previewBtn.classList.remove('btn-primary');
+            } else {
+                previewBtn.classList.add('btn-primary');
+                previewBtn.classList.remove('btn-warning');
+            }
+        }
+        
+        return { isValid, errorMessages };
+    }
+    
+    // Attach validation to inputs
+    [ageInput, lumpSumInput, tenureInput].forEach(input => {
+        if (input) {
+            input.addEventListener('input', validateForm);
+            input.addEventListener('blur', validateForm);
+        }
+    });
+    
+    topChoices.forEach(cb => cb.addEventListener('change', validateForm));
+    
+    // Initial validation
+    validateForm();
+    
+    // Mode change handlers - disable/enable checkboxes based on Auto/Manual selection
+    function updateMFChoicesState() {
+        const autoRadio = document.getElementById('mf_mode_auto');
+        const manualChoices = document.getElementById('mf-manual-choices');
+        const isAuto = autoRadio && autoRadio.checked;
+        
+        if (manualChoices) {
+            const checkboxes = manualChoices.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.disabled = isAuto;
+                if (isAuto) {
+                    cb.checked = false; // Uncheck when switching to auto
+                }
+            });
+            manualChoices.style.opacity = isAuto ? '0.5' : '1';
+        }
+    }
+    
+    function updateStocksChoicesState() {
+        const autoRadio = document.getElementById('stocks_mode_auto');
+        const manualChoices = document.getElementById('stocks-manual-choices');
+        const isAuto = autoRadio && autoRadio.checked;
+        
+        if (manualChoices) {
+            const checkboxes = manualChoices.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.disabled = isAuto;
+                if (isAuto) {
+                    cb.checked = false; // Uncheck when switching to auto
+                }
+            });
+            manualChoices.style.opacity = isAuto ? '0.5' : '1';
+        }
+    }
+    
+    // Attach event listeners to MF mode radios
+    document.querySelectorAll('.mf-mode-radio').forEach(radio => {
+        radio.addEventListener('change', updateMFChoicesState);
+    });
+    
+    // Attach event listeners to Stocks mode radios
+    document.querySelectorAll('.stocks-mode-radio').forEach(radio => {
+        radio.addEventListener('change', updateStocksChoicesState);
+    });
+    
+    // Initialize states on page load
+    updateMFChoicesState();
+    updateStocksChoicesState();
+});
+</script>
+{% endblock %}

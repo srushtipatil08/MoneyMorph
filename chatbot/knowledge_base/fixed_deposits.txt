@@ -1,0 +1,124 @@
+# Fixed Deposits (FDs) - Complete Guide
+
+## What are Fixed Deposits?
+Fixed Deposits (FDs) are investment instruments offered by banks and financial institutions where you deposit a lump sum for a fixed tenure at a predetermined interest rate.
+
+## Key Features
+
+### Interest Rates
+- **Current Rates (2025)**: 6.5% - 8.5% per annum
+- **Senior Citizen Rates**: Additional 0.5% - 0.75%
+- **Special Rates**: Some banks offer higher rates for specific tenures
+- Rates vary by bank, tenure, and deposit amount
+
+### Tenure Options
+- **Short-term**: 7 days to 1 year
+- **Medium-term**: 1 to 3 years
+- **Long-term**: 3 to 10 years
+- Longer tenure typically offers higher interest rates
+
+### Safety and Security
+- **Insurance**: Deposits up to ₹5 lakh insured by DICGC
+- **Risk Level**: Virtually zero market risk
+- **Capital Protection**: Principal amount is guaranteed
+- **Credit Risk**: Minimal for nationalized and reputed banks
+
+## Types of FDs
+
+1. **Regular FD**: Standard fixed deposit with maturity payout
+2. **Tax-Saving FD**: 5-year lock-in, qualifies for 80C deduction (up to ₹1.5 lakh)
+3. **Senior Citizen FD**: Higher interest rates for 60+ age group
+4. **Cumulative FD**: Interest compounded and paid at maturity
+5. **Non-Cumulative FD**: Interest paid out monthly/quarterly/annually
+
+## Advantages
+- **Guaranteed Returns**: No market volatility risk
+- **Predictable Income**: Fixed interest rate known upfront
+- **Easy to Understand**: Simple investment product
+- **Flexible Tenure**: Choose from 7 days to 10 years
+- **Loan Facility**: Can take loan against FD (up to 90% of value)
+- **Premature Withdrawal**: Allowed with penalty (usually 1% interest loss)
+
+## Disadvantages
+- **Low Returns**: Returns lower than equity investments
+- **Inflation Risk**: May not beat inflation (6% average)
+- **Tax on Interest**: Interest is fully taxable as per income slab
+- **Lock-in Period**: Premature withdrawal attracts penalty
+- **Opportunity Cost**: Missing out on higher equity returns
+
+## Taxation
+- Interest earned is added to income and taxed as per slab
+- TDS deducted at 10% if interest exceeds ₹40,000 (₹50,000 for seniors)
+- Form 15G/15H can be submitted if income below taxable limit
+
+## When to Choose FDs?
+
+### Ideal For
+- Conservative investors with low risk appetite
+- Senior citizens needing regular income
+- Short-term goals (1-3 years)
+- Emergency fund parking
+- Capital preservation focus
+
+### Not Ideal For
+- Long-term wealth creation (10+ years)
+- Young investors with high risk tolerance
+- Beating inflation significantly
+- Tax-efficient investment (interest fully taxable)
+
+## FD vs Other Investments
+
+### FD vs Mutual Funds
+- FD: Fixed returns, no risk, lower returns (6-8%)
+- MF: Variable returns, market risk, higher potential (10-15%)
+
+### FD vs Stocks
+- FD: Guaranteed returns, no volatility
+- Stocks: High returns potential (12-15%), high volatility
+
+### FD vs Gold
+- FD: Fixed interest, no price fluctuation
+- Gold: Inflation hedge, price fluctuates, no regular income
+
+## Role in MoneyMorph Allocation
+
+### Safe Profile
+- 40-50% allocation to FDs
+- Provides stability and guaranteed income
+- Reduces overall portfolio volatility
+
+### Moderate Profile
+- 20-30% allocation to FDs
+- Balances risk with guaranteed returns
+- Acts as safety net
+
+### Aggressive Profile
+- 5-15% allocation to FDs
+- Emergency fund and short-term needs
+- Minimal allocation as focus is on growth
+
+## Interest Calculation
+
+### Simple Interest
+Amount = Principal × (1 + Rate × Time)
+Example: ₹1,00,000 at 7% for 1 year = ₹1,07,000
+
+### Compound Interest (Cumulative FD)
+Amount = Principal × (1 + Rate/n)^(n×Time)
+Example: ₹1,00,000 at 7% compounded quarterly for 1 year = ₹1,07,186
+
+## Tips for FD Investors
+1. Compare rates across banks before investing
+2. Ladder your FDs (different maturity dates) for liquidity
+3. Consider tax-saving FDs for 80C deduction
+4. Opt for cumulative FDs for better compounding
+5. Avoid premature withdrawal to maximize returns
+6. Keep some FDs for emergency fund (3-6 months expenses)
+7. Monitor rate changes and reinvest at higher rates when possible
+
+## Current Market Scenario (2025)
+- RBI repo rate: Around 6-6.5%
+- Inflation: Approximately 5-6%
+- FD rates: 6.5-8.5% range
+- Real returns: 0.5-2.5% after inflation
+- Ideal for capital preservation, not aggressive growth

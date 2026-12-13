@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load core_filters %}
+
+{% block title %}Investment Plan Details - MoneyMorph{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Plan Header -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h2 class="card-title mb-2">{{ plan.get_profile_summary }}</h2>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-calendar"></i> Created on {{ plan.created_at|date:"F d, Y" }}
+                    </p>
+                </div>
+                <form method="post" action="{% url 'delete_plan' plan.id %}" onsubmit="return confirm('Are you sure you want to delete this plan?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete Plan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Investment Details -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Investment Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Age:</td>
+                                <td>{{ plan.profile.age }} years</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Risk Level:</td>
+                                <td>
+                                    <span class="badge bg-{% if plan.profile.risk_level == 'safe' %}secondary{% elif plan.profile.risk_level == 'moderate' %}info{% else %}danger{% endif %}">
+                                        {{ plan.profile.risk_level|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Lump Sum:</td>
+                                <td>₹{{ plan.profile.lump_sum|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Monthly SIP:</td>
+                                <td>₹{{ plan.profile.monthly_allowance|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Tenure:</td>
+                                <td>{{ plan.profile.tenure_years }} years</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Allocation Mode:</td>
+                                <td>
+                                    <span class="badge bg-{% if plan.selections.mf_mode == 'auto' %}success{% else %}warning text-dark{% endif %}">
+                                        {{ plan.selections.mf_mode|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset Allocation Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Asset Allocation</h5>
+                </div>
+                <div class="card-body text-center">
+                    <canvas id="allocationChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected Categories -->
+    {% if plan.selections.mf_mode == 'manual' and plan.selections.mf_choices %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-check-square"></i> Selected Categories</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for category in plan.selections.mf_choices %}
+                <div class="col-md-4 mb-2">
+                    <span class="badge bg-primary">{{ category }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Allocation Breakdown -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-table"></i> Allocation Breakdown</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Asset Category</th>
+                            <th class="text-end">Percentage</th>
+                            <th class="text-end">Allocated Amount</th>
+                            <th class="text-end">Future Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset, amount in plan.allocation.items %}
+                        <tr>
+                            <td class="fw-bold">{{ asset }}</td>
+                            <td class="text-end">
+                                {% if plan.profile.lump_sum and plan.profile.lump_sum > 0 %}
+                                    {{ amount|floatformat:0|floatformat:1 }}%
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-end">₹{{ amount|floatformat:0 }}</td>
+                            <td class="text-end">
+                                {% if plan.projections and asset in plan.projections %}
+                                    ₹{{ plan.projections|get_item:asset|get_item:'future_value'|floatformat:0 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr class="fw-bold">
+                            <td>Total</td>
+                            <td class="text-end">100.0%</td>
+                            <td class="text-end">₹{{ plan.profile.lump_sum|floatformat:0 }}</td>
+                            <td class="text-end">
+                                {% if plan.projections.totals %}
+                                    ₹{{ plan.projections.totals.future_value|floatformat:0 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+// Prepare data for Chart.js
+const allocationData = {{ plan.allocation|safe }};
+const totalAmount = {{ plan.profile.lump_sum }};
+const labels = [];
+const data = [];
+const backgroundColors = [
+    'rgba(255, 99, 132, 0.8)',
+    'rgba(54, 162, 235, 0.8)',
+    'rgba(255, 206, 86, 0.8)',
+    'rgba(75, 192, 192, 0.8)',
+    'rgba(153, 102, 255, 0.8)',
+    'rgba(255, 159, 64, 0.8)',
+    'rgba(199, 199, 199, 0.8)',
+    'rgba(255, 99, 71, 0.8)',
+    'rgba(100, 149, 237, 0.8)'
+];
+
+// Calculate percentages from amounts
+for (const [asset, amount] of Object.entries(allocationData)) {
+    labels.push(asset);
+    // Calculate percentage
+    const percentage = totalAmount > 0 ? (amount / totalAmount) * 100 : 0;
+    data.push(percentage);
+}
+
+// Create the chart
+const ctx = document.getElementById('allocationChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: data,
+            backgroundColor: backgroundColors.slice(0, labels.length),
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 15,
+                    font: {
+                        size: 12
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.label + ': ' + context.parsed.toFixed(1) + '%';
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

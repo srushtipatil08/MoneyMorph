@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat - OpenAI Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .response-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .response-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .response-box h3::before {
+            content: "🤖";
+            font-size: 24px;
+        }
+        
+        .response-text {
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .error-box {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #c33;
+        }
+        
+        .error-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+        
+        .loading {
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            button {
+                padding: 12px 40px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AI Chat Interface</h1>
+        <p class="subtitle">Powered by OpenAI GPT-4-Turbo</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="user_input">Your Prompt:</label>
+                <textarea 
+                    name="user_input" 
+                    id="user_input" 
+                    placeholder="Enter your question or prompt here... (e.g., 'Explain quantum computing in simple terms')"
+                    required
+                >{{ user_input }}</textarea>
+            </div>
+            
+            <div class="btn-container">
+                <button type="submit">✨ Generate Response</button>
+            </div>
+        </form>
+        
+        {% if error %}
+        <div class="error-box">
+            <strong>❌ Error:</strong>
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if ai_response %}
+        <div class="response-box">
+            <h3>AI Response</h3>
+            <div class="response-text">{{ ai_response }}</div>
+        </div>
+        {% endif %}
+        
+        {% if not error and not ai_response %}
+        <div class="info-box">
+            <strong>💡 Tips:</strong>
+            <ul style="margin-top: 10px; padding-left: 20px;">
+                <li>Ask anything - questions, creative writing, code help, etc.</li>
+                <li>Be specific for better results</li>
+                <li>Try: "Write a haiku about programming" or "Explain blockchain"</li>
+            </ul>
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 30px; color: #999; font-size: 12px;">
+            <p>MoneyMorph AI Integration Demo</p>
+        </div>
+    </div>
+    
+    <script>
+        // Show loading state when form is submitted
+        document.querySelector('form').addEventListener('submit', function() {
+            const button = this.querySelector('button');
+            button.textContent = '⏳ Generating...';
+            button.disabled = true;
+        });
+    </script>
+</body>
+</html>

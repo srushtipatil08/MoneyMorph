@@ -1,0 +1,82 @@
+# MoneyMorph Allocation Logic
+
+## Overview
+MoneyMorph is an educational investment allocation simulator that helps users understand how a lump sum investment (like ₹1 crore) should be distributed across different asset classes based on their risk profile, age, and investment goals.
+
+## Core Allocation Strategy
+
+### Risk Profiles
+- **Safe (Conservative)**: Lower risk tolerance, prioritizes capital preservation
+  - Higher allocation to Fixed Deposits (FDs) and Gold
+  - Lower allocation to stocks and equity mutual funds
+  - Suitable for near-retirement or risk-averse investors
+
+- **Moderate (Balanced)**: Balanced approach between safety and growth
+  - Equal weightage to debt and equity instruments
+  - Mix of FDs, balanced mutual funds, and blue-chip stocks
+  - Suitable for mid-career professionals
+
+- **Aggressive**: Higher risk tolerance, prioritizes growth
+  - Higher allocation to equity mutual funds and stocks
+  - Lower allocation to FDs and gold
+  - Suitable for young investors with long investment horizon
+
+### Asset Classes
+
+1. **Fixed Deposits (FDs)**
+   - Safest investment option
+   - Returns: 6-8% annually
+   - No market risk, guaranteed returns
+   - Best for short-term goals and emergency funds
+
+2. **Mutual Funds**
+   - **Flexi-cap MF**: Invests across market caps, balanced approach
+   - **Mid-cap MF**: Medium-sized companies, moderate risk
+   - **Small-cap MF**: Small companies, higher growth potential, higher risk
+   - **Large-cap MF**: Established companies, lower risk, stable returns
+
+3. **Gold**
+   - Hedge against inflation
+   - Safe haven during market volatility
+   - Historical returns: 8-10% annually
+   - 5-10% allocation recommended
+
+4. **Stocks**
+   - **Large-cap stocks**: Established companies, lower volatility
+   - **Mid-cap stocks**: Growing companies, moderate risk
+   - **Small-cap stocks**: High growth potential, high risk
+   - **Blue-chip stocks**: Most stable, dividend-paying
+   - **Penny stocks**: Very high risk, speculative
+
+## Allocation Methodology
+
+### Age-Based Adjustment
+- **Young investors (20-35)**: Can take more risk, higher equity allocation
+- **Mid-career (36-50)**: Balanced allocation, gradual shift to safety
+- **Near retirement (51+)**: Conservative allocation, focus on capital preservation
+
+### Calculation Logic
+1. Start with base allocation for risk profile
+2. Adjust based on age (younger = more equity)
+3. Consider investment tenure (longer = more equity)
+4. Distribute within asset class based on user preferences
+5. Ensure diversification across at least 3-4 asset types
+
+### Example: Aggressive Profile, Age 25, ₹5,00,000, 5 years
+- Mutual Funds: 60-70% (split across flexi, mid, small, large cap)
+- Stocks: 20-25% (split across large, mid, small, blue-chip)
+- Gold: 5-10%
+- FDs: 5-10%
+
+## Inflation Impact
+- All projections consider 6% average inflation
+- Real returns = Nominal returns - Inflation
+- Higher equity allocation helps beat inflation over long term
+- FDs may give negative real returns after inflation
+
+## Key Principles
+1. **Diversification**: Never put all money in one asset
+2. **Risk-Return Tradeoff**: Higher returns require higher risk
+3. **Time Horizon**: Longer tenure allows more risk-taking
+4. **Rebalancing**: Portfolio should be reviewed annually
+5. **Educational Purpose**: MoneyMorph shows allocation logic, not financial advice
