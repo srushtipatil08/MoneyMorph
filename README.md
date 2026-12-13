@@ -131,6 +131,20 @@ The main objective of MoneyMorph is to simplify investment planning by combining
 
 AI & Data Science Engineering
 
+## 📸 Application Screenshots
+
+### 1. MoneyMorph Dashboard
+![Dashboard](Screenshot%202026-05-14%20222822.png)
+
+### 2. Investment Planner
+![Investment Planner](Screenshot%202026-05-14%20224829.png)
+
+### 3. Investment Allocation
+![Investment Allocation](Screenshot%202026-05-18%20205053.png)
+
+### 4. Additional Application Interface
+![Application Interface](Screenshot%202026-05-18%20220010.png)
+
 GitHub: [@srushtipatil08](https://github.com/srushtipatil08)
 
 ---
